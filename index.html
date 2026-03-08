@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Extractor</title>
+    <!-- Fonts: Outfit for Headings, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated complex background -->
+    <div class="bg-mesh">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <div class="badge-pro"><i class="ph ph-sparkle"></i> Edizione Premium</div>
+            <h1>The Extractor</h1>
+            <p>Seleziona la tua classe, definisci le giornate e lascia che l'algoritmo distribuisca i turni in modo intelligente e del tutto casuale.</p>
+        </header>
+
+        <main class="main-content">
+            <!-- SEZIONE 1: CLASSI -->
+            <section class="glass-card" id="section-classes">
+                <div class="card-header">
+                    <div class="icon-wrap"><i class="ph ph-users-three"></i></div>
+                    <h2>1. Seleziona Classe</h2>
+                </div>
+                
+                <div class="class-controls">
+                    <div class="input-container flex-grow">
+                        <label for="class-select">Classe Attiva</label>
+                        <div class="select-wrapper">
+                            <i class="ph ph-chalkboard-teacher select-icon"></i>
+                            <select id="class-select">
+                                <option value="">-- Seleziona o crea una classe --</option>
+                            </select>
+                            <i class="ph ph-caret-down select-arrow"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button type="button" id="btn-new-class" class="btn btn-outline" title="Nuova Classe">
+                            <i class="ph ph-plus"></i> <span class="hide-mobile">Nuova</span>
+                        </button>
+                        <button type="button" id="btn-edit-class" class="btn btn-outline disabled" disabled title="Modifica">
+                            <i class="ph ph-pencil-simple"></i>
+                        </button>
+                        <button type="button" id="btn-delete-class" class="btn btn-danger disabled" disabled title="Elimina">
+                            <i class="ph ph-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="class-info" class="class-info hidden">
+                    <div class="info-pill">
+                        <i class="ph ph-student"></i>
+                        <span>Alunni: <strong id="class-count">0</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEZIONE 2: SETUP GIORNI -->
+            <section class="glass-card disabled-card" id="section-extraction">
+                <div class="card-header">
+                    <div class="icon-wrap lavender"><i class="ph ph-calendar-blank"></i></div>
+                    <h2>2. Imposta Giornate</h2>
+                </div>
+                
+                <form id="days-form" class="days-form">
+                    <div class="input-container">
+                        <label for="num-giorni">Giorni di interrogazione previsti</label>
+                        <div class="input-with-button">
+                            <div class="input-wrapper">
+                                <i class="ph ph-calendar-plus input-icon"></i>
+                                <input type="number" id="num-giorni" min="1" max="30" placeholder="Es. 5" required>
+                            </div>
+                            <button type="submit" class="btn btn-secondary">
+                                Configura
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <form id="distribution-form" class="hidden">
+                    <div class="divider"></div>
+                    <div class="dist-header">
+                        <h3>Distribuzione per giorno</h3>
+                        <div class="status-badge" id="remaining-badge">
+                            <i class="ph ph-scales"></i>
+                            <span id="remaining-count-p">Da allocare: <strong id="remaining-count">0</strong></span>
+                        </div>
+                    </div>
+                    
+                    <div id="days-config-container" class="days-grid">
+                        <!-- Inputs generati dinamicamente -->
+                    </div>
+                    
+                    <div id="distribution-error" class="error-msg"></div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large mt-4">
+                        <i class="ph ph-magic-wand"></i>
+                        <span>Avvia Estrazione Definitiva</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- RISULTATI -->
+            <section id="results-container" class="results-wrapper hidden">
+                <div class="results-header">
+                    <div class="results-title-group">
+                        <i class="ph-fill ph-check-circle text-gradient"></i>
+                        <div>
+                            <h2>Esito Estrazione</h2>
+                            <h3 id="result-class-name"></h3>
+                        </div>
+                    </div>
+                    <button type="button" id="reset-btn" class="btn btn-outline btn-small">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Reset
+                    </button>
+                </div>
+                
+                <div id="days-wrapper" class="days-masonry">
+                    <!-- Cards dei giorni -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modale Gestione Classe -->
+    <div id="class-modal" class="modal-backdrop hidden">
+        <div class="modal-box glass-card">
+            <div class="modal-header">
+                <div class="icon-wrap"><i class="ph ph-chalkboard"></i></div>
+                <h2 id="modal-title">Nuova Classe</h2>
+                <button type="button" id="modal-close-icon" class="icon-btn"><i class="ph ph-x"></i></button>
+            </div>
+            
+            <form id="class-form" class="modal-body">
+                <div class="input-container">
+                    <label for="modal-class-name">Nome Identificativo (es. 3A Info)</label>
+                    <div class="input-wrapper">
+                        <i class="ph ph-tag input-icon"></i>
+                        <input type="text" id="modal-class-name" required placeholder="Inserisci il nome...">
+                    </div>
+                </div>
+                
+                <div class="input-container">
+                    <label for="modal-class-students">Elenco Alunni (Ord. Alfabetico)</label>
+                    <div class="textarea-wrapper">
+                        <textarea id="modal-class-students" rows="8" required placeholder="Mario Rossi&#10;Luigi Bianchi&#10;..."></textarea>
+                    </div>
+                    <span class="helper-text"><i class="ph ph-info"></i> Incolla un alunno per riga, direttamente dal registro.</span>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" id="modal-cancel" class="btn btn-ghost">Annulla</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ph ph-floppy-disk"></i> Salva Classe
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
